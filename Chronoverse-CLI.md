@@ -237,7 +237,7 @@ TODO
 - `crv workspace create`：创建工作区，这一行为将会打开系统默认文本编辑器，以编辑工作区名称、文件映射等基本信息
 - `crv workspace delete <workspace_name>`：删除一个名为 `<workspace_name>` 的工作区
 - `crv workspace list`：列出所有工作区。
-- `crv workspace status <workspace_name>`：查看一个名为 `<workspace_name>` 的工作区的状态
+- `crv workspace describe <workspace_name>`：查看一个名为 `<workspace_name>` 的工作区的状态
 
 ## 3.2 crv add
 
@@ -282,11 +282,11 @@ TODO
 用法：
 
 - `crv changelist create`：创建一个 changelist。
-- `crv changelist delete <changelist number>` 或者 `crv changelist <changelist number> delete`：删除一个编号为 `<changelist number>` 的 changelist。
+- `crv changelist delete <changelist number>`：删除一个编号为 `<changelist number>` 的 changelist。
 - `crv changelist list`：列出所有 changelist。
-- `crv changelist status <changelist number>` 或 `crv changelist <changelist number> status`：查看一个编号为 `<changelist number>` 的 changelist 的状态。
+- `crv changelist describe <changelist number>`：查看一个编号为 `<changelist number>` 的 changelist 的状态。
 
-`crv changelist <changelist number> status` (`crv changelist status <changelist number>`) 具有状语：
+`crv changelist describe <changelist number>` 具有状语：
 
 - `--list-file` 查看 changelist 内的所有文件的简要状态。
 
@@ -310,10 +310,10 @@ TODO
 
 - `crv snapshot create (<file_path>|<path wildcard>){1+}`：根据路径范围创建一个快照。
 - `crv snapshot create <changelist number>`：根据本地 Changelist 创建一个快照。
-- `crv snapshot delete <snapshot id>` 或 `crv snapshot <snapshot id> delete`：删除一个名为 `<snapshot id>` 的快照。
+- `crv snapshot delete <snapshot id>`：删除一个名为 `<snapshot id>` 的快照。
 - `crv snapshot list`：列出所有快照。
-- `crv snapshot <snapshot id> status` 或 `crv snapshot status <snapshot id>`：查看一个名为 `<snapshot id>` 的快照的状态。
-- `crv snapshot <snapshot id> restore` 或 `crv snapshot restore <snapshot id>`：下载一个名为 `<snapshot id>` 的快照内所有文件到本地工作区。
+- `crv snapshot describe <snapshot id>`：查看一个名为 `<snapshot id>` 的快照的状态。
+- `crv snapshot restore <snapshot id>`：下载一个名为 `<snapshot id>` 的快照内所有文件到本地工作区。
 
 ## 3.10 crv merge
 
@@ -332,13 +332,13 @@ TODO
 
 - `crv resolve (<file_path>|<path wildcard>)`：将指定范围内的冲突文件的状态转移到已修改。
 
-## 3.12 crv status
+## 3.12 crv describe
 
 列出某个文件的状态。
 
 用法：
 
-- `crv status (<file_path>|<path wildcard>)`：列出指定范围内的文件的状态。
+- `crv describe (<file_path>|<path wildcard>)`：列出指定范围内的文件的状态。
 
 ---
 
