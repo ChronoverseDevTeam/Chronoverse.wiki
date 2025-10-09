@@ -6,17 +6,45 @@ crv-cli 是 Chronoverse 的命令行工具，程序名称为 `crv`。通过 `crv
 
 服务端存储受管理文件的逻辑实体被称作 depot，depot 采用树形结构管理文件的相对关系，每个文件在 depot 中的路径被称作 depot path。在给定服务端地址的情况下，depot path 可以用于索引受管理的文件版本。
 
-depot path 的语法为：`//(<dir>/){0+}(<file descriptor>|<wildcard>)`。
+在不同的应用场景下，我们可能想要精确索引一个文件或是范围索引多个文件，因此出现了三种不同的 depot path：
+
+- 单文件 depot path：索引一个文件
+- 范围索引 depot path：索引多个文件
+- 正则 depot path：索引多个文件
+
+### 1.1.1 单文件 depot path
+
+语法为：`//(<dir>/){0+}<file descriptor>`
 
 其中：
 
 - `<dir>`：单个层级的目录名，例如 `asset`
 - `<file descriptor>`：文件描述符，语法为 `<filename>(<revision descriptor>){0-1}`
   - `<filename>`：文件名，例如 `logo.png`
-  - `<revision descriptor>`：版本描述符，语法为 `#<revision id>` 或 `@<changelist number>`，例如 `#33` 或 `@3588021`
-- `<wildcard>`：通配符，语法为 `<path wildcard>(<revision descriptor>){0-1}`
-  - `<path wildcard>`：路径通配符，TODO
-  - `<revision descriptor>`：版本描述符，语法为 `@<changelist number>`，例如 `@3588021`
+  - `<revision descriptor>`：版本描述符，为 `#<revision id>` 或 `@<changelist number>`，例如 `#33` 或 `@3588021`，分别用于表示某个版本的文件或某个 changelist 刚刚提交后的这个文件
+
+### 1.1.2 范围索引 depot path
+
+语法为：`//(<dir>/){0+}<file descriptor>(...){0-1}<wildcard descriptor>`
+
+其中：
+
+- `<dir>`：单个层级的目录名，例如 `asset`
+- `...`：递归目录通配符，用于匹配零到多个层次的任意名称的目录
+- `<wildcard descriptor>`：文件通配描述符，语法为 `<filename wildcard>(<revision descriptor>){0-1}`
+  - `<filename wildcard>`：文件名通配符，有三种形式
+    - 确切的文件名
+    - 后缀名统配，语法为 `~<ext name>`，例如 `~png`、`~jpg`、`~obj.meta`，用于统配某个后缀名的所有文件
+    - 空，匹配所有文件
+  - `<revision descriptor>`：版本描述符，此处仅为 `@<changelist number>`，例如 `@3588021`，用于表示某个 changelist 刚刚提交后的仓库版本文件
+
+### 1.1.3 正则 depot path
+
+语法为：`r://<regex>`
+
+其中：
+
+- `<regex>`：一个正则表达式，将会匹配所有符合这个正则表达式的单文件 depot path（严谨地说，是单文件 depot path 除掉首部的 `//` 后余下的部分）对应的文件 TODO: 需要选择一种正则表达式风格
 
 ## 1.2 Depot Tree
 
@@ -93,10 +121,10 @@ project
 
 工作区是客户端管理的存储在用户本地的 depot 文件树的任意**子集**的副本，用户可以对工作区中的文件进行变更并提交到服务器上，从而影响 depot 文件树。
 
-工作区中文件与 depot 文件树之间的映射关系可以由若干个depot路径到本地路径的排除/包含映射来表示，例如：
+工作区中文件与 depot 文件树之间的映射关系可以由若干个非正则 depot path 到本地路径的排除/包含映射来表示，例如：
 
 ```
-//project/1.0/1.0.1 /home/project/1.0.1  # 包含映射
+//project/1.0/1.0.1/... /home/project/1.0.1  # 包含映射
 -//project/1.0/1.0.1/...*.meta  # 排除映射
 ```
 
@@ -106,11 +134,11 @@ project
 - 忽略 (ignored)
 - 已追踪 (tracked)
   - 干净 (clean)
-  - 已修改 (modified)
+  - 已修改 (modified)：对文件执行 `crv add`、修改文件内容以及删除文件均会使文件进入“已修改”状态
     - 独占修改 (exclusive)
     - 共享修改 (shared)：没有任何一个工作区独占修改这个文件，称为共享修改
-    - 篡改 (tampered)：已经有其他工作区独占修改了，但当前工作区仍然修改了这个文件，称为篡改
-    - 过时 (stale)：远端最新版本没有被拉新到本地，但当前工作区仍然修改了这个文件
+    - 过时 (stale)：远端最新版本没有被拉新到本地，但当前工作区仍然修改了这个文件，过时的文件无法提交
+    - 篡改 (tampered)：在没有过时的情况下，已经有其他工作区独占修改了，但当前工作区仍然修改了这个文件，称为篡改；如果此时其他工作区释放了独占修改，则文件状态回到共享修改，仍能提交
   - 冲突 (conflict)
 
 ## 1.4 变更列表 (Changelist)
@@ -237,7 +265,9 @@ TODO
 - `crv workspace create`：创建工作区，这一行为将会打开系统默认文本编辑器，以编辑工作区名称、文件映射等基本信息
 - `crv workspace delete <workspace_name>`：删除一个名为 `<workspace_name>` 的工作区
 - `crv workspace list`：列出所有工作区。
-- `crv workspace describe <workspace_name>`：查看一个名为 `<workspace_name>` 的工作区的状态
+- `crv workspace describe (<workspace_name>){0+}`：查看一个名为 `<workspace_name>` 的工作区的状态，不指定的情况下将会查看当前工作区的状态
+- `crv workspace switch <workspace_name>`：切换到一个名为 `<workspace_name>` 的工作区
+- `crv workspace current`：查看当前工作区的状态
 
 ## 3.2 crv add
 
@@ -245,17 +275,9 @@ TODO
 
 用法：
 
-- `crv add (<file_path>|<path wildcard>){1+}`：将指定范围内的所有未追踪文件添加到 Chronoverse。
+- `crv add (<file>|<dir>){1+}`：将指定范围内的所有未追踪文件添加到 Chronoverse。
 
-## 3.3 crv delete
-
-将已经被追踪的文件从 Chronoverse 中移除。
-
-用法：
-
-- `crv delete (<file_path>|<path wildcard>){1+}`：将指定范围内的所有已追踪文件从 Chronoverse 中删除。
-
-## 3.4 crv sync
+## 3.3 crv sync
 
 将服务端的文件同步到本地。
 
@@ -267,15 +289,15 @@ TODO
 
 - `--force`：强制覆盖本地文件，即使本地文件有修改。
 
-## 3.5 crv lock
+## 3.4 crv lock
 
 独占锁定某个文件，独占锁定后，当前工作区提交该文件前别的工作区无法提交这个文件。
 
 用法：
 
-- `crv lock (<file_path>|<path wildcard>){1+}`：独占锁定指定范围内的已追踪文件。
+- `crv lock (<file>|<dir>){1+}`：独占锁定指定范围内的已追踪文件。
 
-## 3.6 crv changelist
+## 3.5 crv changelist
 
 创建、删除、管理 changelist。
 
@@ -290,32 +312,32 @@ TODO
 
 - `--list-file` 查看 changelist 内的所有文件的简要状态。
 
-## 3.7 crv revert
+## 3.6 crv revert
 
-将某个本地文件还原回 clean 状态。
+将某个本地文件还原回 clean 状态，如果被还原的文件已经被独占锁定，则会释放独占锁定。
 
 用法：
 
-- `crv revert (<file_path>|<path wildcard>){1+}`：将指定范围内的所有已追踪文件还原回 clean 状态。
+- `crv revert (<file>|<dir>){1+}`：将指定范围内的所有已追踪文件还原回 clean 状态。
 
-## 3.8 crv submit
+## 3.7 crv submit
 
 提交某个已修改的文件。
 
-- `crv submit (<file_path>|<path wildcard>){1+}`：提交指定范围内的所有已修改的文件。
+- `crv submit (<file>|<dir>){1+}`：提交指定范围内的所有已修改的文件。
 
-## 3.9 crv snapshot
+## 3.8 crv snapshot
 
 用户可能希望将本地已修改的文件共享给他人，但还不想提交，此时可以通过 snapshot 功能将本地文件当前副本同步到服务端。这一功能在其他 VCS 中常被称作 shelve。但在 Chronoverse 中，这一行为不再与 Changelist 绑定，用户可以对指定文件创建任意多个快照。创建将会得到一个快照 id，其他用户可以用这个 id 来获取快照内容
 
-- `crv snapshot create (<file_path>|<path wildcard>){1+}`：根据路径范围创建一个快照。
+- `crv snapshot create (<file>|<dir>){1+}`：根据路径范围创建一个快照。
 - `crv snapshot create <changelist number>`：根据本地 Changelist 创建一个快照。
 - `crv snapshot delete <snapshot id>`：删除一个名为 `<snapshot id>` 的快照。
 - `crv snapshot list`：列出所有快照。
 - `crv snapshot describe <snapshot id>`：查看一个名为 `<snapshot id>` 的快照的状态。
 - `crv snapshot restore <snapshot id>`：下载一个名为 `<snapshot id>` 的快照内所有文件到本地工作区。
 
-## 3.10 crv merge
+## 3.9 crv merge
 
 合并某个分支上的文件到本地工作区。
 
@@ -324,32 +346,32 @@ TODO
 - `crv merge <branch name>`：合并指定分支上的所有文件到本地工作区。
 - `crv merge <branch name> <depot path without revision descriptor>`：合并指定分支上的指定文件到本地工作区。
 
-## 3.11 crv resolve
+## 3.10 crv resolve
 
 将某个冲突文件的状态转移到已修改。
 
 用法：
 
-- `crv resolve (<file_path>|<path wildcard>)`：将指定范围内的冲突文件的状态转移到已修改。
+- `crv resolve (<file>|<dir>)`：将指定范围内的冲突文件的状态转移到已修改。
 
-## 3.12 crv describe
+## 3.11 crv describe
 
 列出某个文件的状态。
 
 用法：
 
-- `crv describe (<file_path>|<path wildcard>)`：列出指定范围内的文件的状态。
+- `crv describe (<file>|<dir>)`：列出指定范围内的文件的状态。
 
 ---
 
-## 3.13 crv branch
+## 3.12 crv branch
 
-## 3.14 crv unlock
+## 3.13 crv unlock
 
-## 3.15 crv user
+## 3.14 crv user
 
-## 3.16 crv login
+## 3.15 crv login
 
-## 3.17 crv logout
+## 3.16 crv logout
 
-## 3.18 crv perm
+## 3.17 crv perm
