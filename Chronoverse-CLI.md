@@ -216,7 +216,7 @@ TODO
 
 ### 2.1.1 创建工作区
 
-用户首先需要使用 `crv workspace create` 创建如下映射的工作区，假设工作区名为 `marketing_workspace`，并使用 `crv workspace switch marketing_workspace` 切换到这个工作区。
+用户首先需要使用 `crv workspace create` 创建如下映射的工作区，假设工作区名为 `marketing_workspace`，并切换工作目录至这个工作区的本地目录。
 
 ```
 //[项目名称]/05_Delivery_交付/05.3_Marketing_宣传材料 /home/project_name/05_Delivery_交付/05.3_Marketing_宣传材料
@@ -258,15 +258,14 @@ TODO
 
 ## 3.1 crv workspace
 
-创建、删除、管理工作区。
+创建、删除、管理工作区。crv-cli 会根据当前工作目录判断当前工作区。例如，如果工作区 `marketing_workspace` 的根目录为 `/home/project_name/05_Delivery_交付/05.3_Marketing_宣传材料`，则当处在这个目录的任意子目录下的时候，当前工作区均为 `marketing_workspace`。
 
 用法：
 
 - `crv workspace create`：创建工作区，这一行为将会打开系统默认文本编辑器，以编辑工作区名称、文件映射等基本信息
 - `crv workspace delete <workspace_name>`：删除一个名为 `<workspace_name>` 的工作区
-- `crv workspace list`：列出所有工作区。
+- `crv workspace list`：列出所有工作区
 - `crv workspace describe (<workspace_name>){0+}`：查看一个名为 `<workspace_name>` 的工作区的状态，不指定的情况下将会查看当前工作区的状态
-- `crv workspace switch <workspace_name>`：切换到一个名为 `<workspace_name>` 的工作区
 - `crv workspace current`：查看当前工作区的状态
 
 ## 3.2 crv add
