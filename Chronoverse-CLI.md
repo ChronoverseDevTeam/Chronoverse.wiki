@@ -42,7 +42,7 @@ crv-cli 是 Chronoverse 的命令行工具，程序名称为 `crv`。通过 `crv
 
 - `<regex>`：一个正则表达式，将会匹配所有符合这个正则表达式的单文件 depot path（严谨地说，是单文件 depot path 除掉首部的 `//` 后余下的部分）对应的文件 TODO: 需要选择一种正则表达式风格
 
-> **版本描述符 (<revision descriptor>)**
+> **版本描述符 (revision descriptor)**
 >
 > 有的时候，需要索引指定文件的指定版本，此时可以使用版本描述符，版本描述符有以下几种格式：
 > - `#<revision id>`，例如 `#33` ，用于表示某个版本的文件
