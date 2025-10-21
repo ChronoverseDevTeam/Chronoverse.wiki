@@ -4,7 +4,7 @@ crv-cli 是 Chronoverse 的命令行工具，程序名称为 `crv`。通过 `crv
 
 ## 1.1 仓库路径 (Depot Path)
 
-服务端存储受管理文件的逻辑实体被称作 depot，depot 采用树形结构管理文件的相对关系，每个文件在 depot 中的路径被称作 depot path。在给定服务端地址的情况下，depot path 可以用于索引受管理的文件版本。
+服务端存储受管理文件的逻辑实体被称作 depot，depot 采用树形结构管理文件的相对关系，每个文件在 depot 中的路径被称作 depot path。在给定服务端地址的情况下，depot path 可以用于索引受管理的文件。
 
 在不同的应用场景下，我们可能想要精确索引一个文件或是范围索引多个文件，因此出现了三种不同的 depot path：
 
@@ -14,29 +14,25 @@ crv-cli 是 Chronoverse 的命令行工具，程序名称为 `crv`。通过 `crv
 
 ### 1.1.1 单文件 depot path
 
-语法为：`//(<dir>/){0+}<file descriptor>`
+语法为：`//(<dir>/){0+}<filename>`
 
 其中：
 
 - `<dir>`：单个层级的目录名，例如 `asset`
-- `<file descriptor>`：文件描述符，语法为 `<filename>(<revision descriptor>){0-1}`
-  - `<filename>`：文件名，例如 `logo.png`
-  - `<revision descriptor>`：版本描述符，为 `#<revision id>` 或 `@<changelist number>`，例如 `#33` 或 `@3588021`，分别用于表示某个版本的文件或某个 changelist 刚刚提交后的这个文件
+- `<filename>`：文件名，例如 `logo.png`
 
 ### 1.1.2 范围索引 depot path
 
-语法为：`//(<dir>/){0+}(...){0-1}<wildcard descriptor>`
+语法为：`//(<dir>/){0+}(...){0-1}<filename wildcard>`
 
 其中：
 
 - `<dir>`：单个层级的目录名，例如 `asset`
 - `...`：递归目录通配符，用于匹配零到多个层次的任意名称的目录
-- `<wildcard descriptor>`：文件通配描述符，语法为 `<filename wildcard>(<revision descriptor>){0-1}`
-  - `<filename wildcard>`：文件名通配符，有三种形式
-    - 确切的文件名
-    - 后缀名统配，语法为 `~<ext name>`，例如 `~png`、`~jpg`、`~obj.meta`，用于统配某个后缀名的所有文件
-    - 空，匹配所有文件
-  - `<revision descriptor>`：版本描述符，此处仅为 `@<changelist number>`，例如 `@3588021`，用于表示某个 changelist 刚刚提交后的仓库版本文件
+- `<filename wildcard>`：文件名通配符，有三种形式
+  - 确切的文件名
+  - 后缀名统配，语法为 `~<ext name>`，例如 `~png`、`~jpg`、`~obj.meta`，用于统配某个后缀名的所有文件
+  - 空，匹配所有文件
 
 ### 1.1.3 正则 depot path
 
@@ -45,6 +41,14 @@ crv-cli 是 Chronoverse 的命令行工具，程序名称为 `crv`。通过 `crv
 其中：
 
 - `<regex>`：一个正则表达式，将会匹配所有符合这个正则表达式的单文件 depot path（严谨地说，是单文件 depot path 除掉首部的 `//` 后余下的部分）对应的文件 TODO: 需要选择一种正则表达式风格
+
+> **版本描述符 (<revision descriptor>)**
+>
+> 有的时候，需要索引指定文件的指定版本，此时可以使用版本描述符，版本描述符有以下几种格式：
+> - `#<revision id>`，例如 `#33` ，用于表示某个版本的文件
+> - `@<changelist number>`，例如 `@3588021`，用于表示某个 changelist 刚刚提交后的文件或路径的版本状态
+>
+> 通常来讲，在能够使用版本描述符的场景下，省略版本描述符即可表示文件或路径的最新版本状态
 
 ## 1.2 Depot Tree
 
@@ -219,7 +223,7 @@ TODO
 用户首先需要使用 `crv workspace create` 创建如下映射的工作区，假设工作区名为 `marketing_workspace`，并切换工作目录至这个工作区的本地目录。
 
 ```
-//[项目名称]/05_Delivery_交付/05.3_Marketing_宣传材料 /home/project_name/05_Delivery_交付/05.3_Marketing_宣传材料
+//[项目名称]/05_Delivery_交付/05.3_Marketing_宣传材料/... /home/project_name/05_Delivery_交付/05.3_Marketing_宣传材料
 ```
 
 ### 2.1.2 拉新文件
